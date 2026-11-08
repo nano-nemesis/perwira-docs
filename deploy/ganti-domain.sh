@@ -2,7 +2,10 @@
 #
 # Ganti domain situs (aplikasi + Caddy) dengan satu perintah.
 #
-#   bash ganti-domain.sh dokumentasi.contoh.com
+#   bash ganti-domain.sh dokumentasi.contoh.com [domain-lama ...]
+#
+# Domain lama (opsional) dialihkan 301 ke domain baru, supaya tautan lama (WA, Google,
+# artikel) tidak mati. Record DNS domain lama di Cloudflare jangan dihapus.
 #
 # Mengubah:
 #   1. NEXT_PUBLIC_SITE_URL di .env aplikasi
@@ -19,10 +22,12 @@
 set -euo pipefail
 
 BARU="${1:-}"
+shift || true
+LAMA=("$@")
 [ -n "$BARU" ] || { echo "Pakai: bash ganti-domain.sh <domain-baru>  (contoh: docs.perwiramedia.com)"; exit 1; }
 # validasi bentuk domain sederhana
-echo "$BARU" | grep -qE '^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+$' \
-  || { echo "Domain tidak valid: $BARU"; exit 1; }
+for d in "$BARU" "${LAMA[@]}"; do echo "$d" | grep -qE '^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+$' \
+  || { echo "Domain tidak valid: $d"; exit 1; }; done
 
 APP_DIR="${APP_DIR:-/srv/perwira-docs}"
 CERT_DIR="${CERT_DIR:-/etc/perwira-docs}"
@@ -89,9 +94,20 @@ http://$BARU {
 }
 EOF
 fi
+# 2b. Domain lama -> 301 ke domain baru, path ikut dibawa. Selalu lewat port 80: sertifikat
+#     origin domain baru tidak menanggung apex lama, jadi zona Cloudflare domain lama harus
+#     SSL mode Flexible (cukup untuk sekadar redirect).
+for d in "${LAMA[@]}"; do
+  printf '\nhttp://%s {\n    redir https://%s{uri} permanent\n}\n' "$d" "$BARU" >> "$CADDYFILE"
+  echo "  Caddyfile -> $d dialihkan 301 ke $BARU"
+done
 echo "  Caddyfile -> $BARU (mode $MODE)"
 
-# 3. terapkan
+# 3. terapkan. NEXT_PUBLIC_SITE_URL ditanam saat build (serverURL Payload, canonical, sitemap,
+#    URL media), jadi wajib build ulang; restart saja tetap memakai domain lama dan login
+#    admin /tuan ditolak CSRF karena Origin tidak cocok dengan serverURL.
+echo "  Build ulang aplikasi (beberapa menit)..."
+(cd "$APP_DIR" && npm run build) || { echo "Build gagal; aplikasi lama tetap jalan. .env sudah berisi domain baru."; exit 1; }
 systemctl restart perwira-docs 2>/dev/null || true
 if caddy validate --config "$CADDYFILE" >/dev/null 2>&1; then
   systemctl enable caddy >/dev/null 2>&1 || true
