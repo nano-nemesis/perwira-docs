@@ -10,6 +10,25 @@ type Langkah = { judul: string; isi?: string | null; perintah?: string | null; g
 const labelPerintah = (kode: string) =>
   kode.split('\n').every((b) => !b.trim() || b.trim().startsWith('#') || /^[/:]/.test(b.trim())) ? undefined : 'Terminal'
 
+/** Baris "1. ..." jadi butir bernomor (nomornya sama dengan nomor merah di gambar), baris lain jadi paragraf. */
+function IsiLangkah({ isi }: { isi: string }) {
+  return isi.split('\n').filter((b) => b.trim()).map((b, i) => {
+    const butir = b.match(/^\s*(\d+)[.)]\s+(.*)$/)
+    if (!butir) return <p key={i}>{b}</p>
+    // "Host: isi IP ..." -> nama isiannya ditebalkan
+    const [, nama, sisa] = butir[2].match(/^([^:]{2,45}): (.+)$/) ?? [, '', butir[2]]
+    return (
+      <p key={i} className="butir">
+        <span className="butir-nomor">{butir[1]}</span>
+        <span>
+          {nama && <b>{nama}: </b>}
+          {sisa}
+        </span>
+      </p>
+    )
+  })
+}
+
 /** Langkah yang bisa dicentang. Posisinya diingat per halaman, jadi aman ditinggal ke Winbox. */
 export function DaftarLangkah({ kode, langkah, en }: { kode: string; langkah: Langkah[]; en: boolean }) {
   const kunci = `langkah-${kode}`
@@ -30,6 +49,7 @@ export function DaftarLangkah({ kode, langkah, en }: { kode: string; langkah: La
     } catch {}
   }
   const jumlah = selesai.filter(Boolean).length
+  const bernomor = langkah.some((l) => l.gambar && /^\s*1[.)]\s/m.test(l.isi ?? ''))
 
   return (
     <>
@@ -45,10 +65,11 @@ export function DaftarLangkah({ kode, langkah, en }: { kode: string; langkah: La
       <p className="langkah-petunjuk redup">
         <Ikon nama="centang" ukuran={15} />
         {en ? 'Tap the number on each step to check it off as you go. Your progress is saved on this device.' : 'Ketuk nomor di tiap langkah untuk menandainya selesai. Progresmu tersimpan di perangkat ini.'}
+        {bernomor && (en ? ' Red numbers in the text match the red numbers in the picture.' : ' Nomor merah di tulisan sama dengan nomor merah di gambar.')}
       </p>
       <ol className="langkah">
         {langkah.map((l, i) => (
-          <li key={i} className="kartu">
+          <li key={i} className={typeof l.gambar === 'object' && l.gambar?.url ? 'kartu bergambar' : 'kartu'}>
             <button
               type="button"
               className={selesai[i] ? 'nomor beres' : 'nomor'}
@@ -62,7 +83,7 @@ export function DaftarLangkah({ kode, langkah, en }: { kode: string; langkah: La
             </button>
             <div>
               <p className="langkah-judul">{l.judul}</p>
-              {l.isi && <p className="redup">{l.isi}</p>}
+              {l.isi && <IsiLangkah isi={l.isi} />}
               {typeof l.gambar === 'object' && l.gambar?.url && (
                 <a href={l.gambar.url} target="_blank" rel="noopener" className="langkah-gambar">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

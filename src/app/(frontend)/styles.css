@@ -316,10 +316,13 @@ a:hover .panah { transform: translateX(3px); }
 .nomor.beres svg { display: inline-flex; }
 .langkah-petunjuk { display: flex; align-items: center; gap: 8px; margin: -6px 0 18px; font-size: 13.5px; }
 .langkah-petunjuk svg { flex: none; color: #16a34a; }
-.langkah-judul { margin: 3px 0 2px; font-weight: 700; font-size: 16px; }
-.langkah-gambar { display: block; margin-top: 12px; border: 1px solid var(--garis); border-radius: 10px; overflow: hidden; cursor: zoom-in; }
-.langkah-gambar img { display: block; width: 100%; height: auto; }
-.langkah p { margin: 0; }
+.langkah-gambar { display: block; width: fit-content; max-width: 100%; margin-top: 14px; border: 1px solid var(--garis); border-radius: 10px; overflow: hidden; cursor: zoom-in; }
+.langkah-gambar img { display: block; height: auto; }
+.langkah p { margin: 8px 0 0; font-size: 16px; line-height: 1.65; font-weight: 500; }
+.langkah .langkah-judul { margin: 4px 0 0; font-weight: 800; font-size: 18px; line-height: 1.4; }
+.langkah .butir { display: flex; gap: 10px; }
+.butir-nomor { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--redup); color: var(--kartu); font: 800 13px var(--f-judul); }
+.bergambar .butir-nomor { background: #e1182a; color: #fff; }
 .terminal { margin-top: 14px; border-radius: 12px; overflow: hidden; background: #0b1226; }
 .terminal-atas { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 8px 14px; background: #121b33; color: #a9b4d0; font-size: 12.5px; }
 .terminal-atas button { height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: #1f2a47; color: #fff; font: inherit; cursor: pointer; }
@@ -421,6 +424,8 @@ a:hover .panah { transform: translateX(3px); }
   .cari-besar kbd { display: none; }
   .kaki-panduan { grid-template-columns: 1fr; }
   .langkah li { padding: 16px 14px; gap: 12px; }
+  /* gambar dan perintah selebar kartu: 34px nomor + 12px jarak */
+  .langkah-gambar, .langkah .terminal { max-width: none; margin-left: -46px; }
   .masukan { padding: 18px 16px; }
   .linimasa > li { grid-template-columns: 1fr; gap: 8px; }
   .linimasa-tanggal { text-align: left; padding-top: 0; }
