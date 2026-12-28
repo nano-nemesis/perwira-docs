@@ -1,7 +1,8 @@
 import Link from 'next/link'
+import { Fragment } from 'react'
 import { ambilProduk, getPayload, publik } from '@/lib/payload'
 import { MEREK, pilih, tautan, tautanWa, type Lang } from '@/lib/situs'
-import { hanyaTerbaru } from '@/lib/versi'
+import { hanyaTerbaru, perKelompok } from '@/lib/versi'
 import { Ikon } from './Ikon'
 
 export async function Sidebar({ lang, aktif }: { lang: Lang; aktif?: string }) {
@@ -13,7 +14,7 @@ export async function Sidebar({ lang, aktif }: { lang: Lang; aktif?: string }) {
     limit: 200,
     depth: 0,
     sort: 'urutan',
-    select: { judul: true, slug: true, produk: true, versi: true, induk: true },
+    select: { judul: true, slug: true, produk: true, kelompok: true, versi: true, induk: true },
     ...publik,
   })
   // di menu hanya tampilkan versi terbaru tiap panduan; versi lama dibuka dari halaman panduannya
@@ -23,10 +24,15 @@ export async function Sidebar({ lang, aktif }: { lang: Lang; aktif?: string }) {
       <p className="samping-anak pohon-kosong">{pilih(lang, 'Panduan sedang ditulis.', 'Guides are being written.')}</p>
     ) : (
     <div className="samping-anak">
-      {isi.map((d) => (
-        <Link key={d.slug} href={tautan(lang, `/panduan/${d.slug}`)} aria-current={d.slug === aktif ? 'page' : undefined}>
-          {d.judul}
-        </Link>
+      {perKelompok(isi).map(([kelompok, anggota]) => (
+        <Fragment key={kelompok}>
+          {kelompok && <span className="samping-kelompok">{kelompok}</span>}
+          {anggota.map((d) => (
+            <Link key={d.slug} href={tautan(lang, `/panduan/${d.slug}`)} aria-current={d.slug === aktif ? 'page' : undefined}>
+              {d.judul}
+            </Link>
+          ))}
+        </Fragment>
       ))}
     </div>
   )

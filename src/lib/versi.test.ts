@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { grupVersi, lebihBaru, hanyaTerbaru } from './versi.ts'
+import { grupVersi, lebihBaru, hanyaTerbaru, perKelompok } from './versi.ts'
 
 test('grupVersi: induk kalau ada, kalau tidak dirinya sendiri', () => {
   assert.equal(grupVersi({ id: 5 }), 5)
@@ -25,4 +25,9 @@ test('hanyaTerbaru: satu per grup, versi tertinggi', () => {
   ]
   const hasil = hanyaTerbaru(docs).map((d) => d.id)
   assert.deepEqual(hasil.sort(), [2, 3])
+})
+
+test('perKelompok: urutan kelompok = kemunculan pertama, yang kosong jadi satu', () => {
+  const hasil = perKelompok([{ id: 1, kelompok: 'Pasang' }, { id: 2, kelompok: 'Putus' }, { id: 3, kelompok: 'Pasang ' }, { id: 4 }, { id: 5, kelompok: null }])
+  assert.deepEqual(hasil.map(([k, d]) => [k, d.map((x) => x.id)]), [['Pasang', [1, 3]], ['Putus', [2]], ['', [4, 5]]])
 })

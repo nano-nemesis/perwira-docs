@@ -201,6 +201,7 @@ export const Docs: CollectionConfig = {
     },
     { name: 'produk', type: 'relationship', relationTo: 'produk', required: true, label: 'Kategori produk', admin: { position: 'sidebar' } },
     { name: 'urutan', type: 'number', defaultValue: 100, admin: { position: 'sidebar' } },
+    { name: 'kelompok', type: 'text', admin: { position: 'sidebar', description: 'Opsional. Panduan dengan tulisan kelompok yang sama persis dikumpulkan di bawah satu judul, mis. "VPN putus". Urutan kelompok mengikuti kolom urutan.' } },
     // Versi panduan (ala GitHub): tiap versi adalah halaman tersendiri. Versi lama tetap bisa dibuka.
     { name: 'versi', type: 'text', defaultValue: '1.0', admin: { position: 'sidebar', description: 'Nomor versi panduan ini, mis. 1.0 atau 2.0. Nomor tertinggi otomatis jadi versi terbaru.' } },
     {

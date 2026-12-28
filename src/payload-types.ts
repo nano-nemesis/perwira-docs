@@ -157,6 +157,10 @@ export interface Doc {
   produk: number | Produk;
   urutan?: number | null;
   /**
+   * Opsional. Panduan dengan tulisan kelompok yang sama persis dikumpulkan di bawah satu judul, mis. "VPN putus". Urutan kelompok mengikuti kolom urutan.
+   */
+  kelompok?: string | null;
+  /**
    * Nomor versi panduan ini, mis. 1.0 atau 2.0. Nomor tertinggi otomatis jadi versi terbaru.
    */
   versi?: string | null;
@@ -664,6 +668,7 @@ export interface DocsSelect<T extends boolean = true> {
   kode?: T;
   produk?: T;
   urutan?: T;
+  kelompok?: T;
   versi?: T;
   induk?: T;
   perluReview?: T;

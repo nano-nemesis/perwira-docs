@@ -4,7 +4,7 @@ import { Ikon } from '@/components/situs/Ikon'
 import { Sidebar } from '@/components/situs/Sidebar'
 import { ambilProduk, getPayload, publik } from '@/lib/payload'
 import { bahasa, pilih, tautan } from '@/lib/situs'
-import { hanyaTerbaru } from '@/lib/versi'
+import { hanyaTerbaru, perKelompok } from '@/lib/versi'
 
 export const metadata: Metadata = { title: 'Panduan', alternates: { canonical: '/panduan', languages: { id: '/panduan', en: '/panduan?lang=en' } } }
 
@@ -12,7 +12,7 @@ export default async function SemuaPanduan({ searchParams }: { searchParams: Pro
   const lang = bahasa(await searchParams)
   const payload = await getPayload()
   const [hasil, produk] = await Promise.all([
-    payload.find({ collection: 'docs', locale: lang, limit: 500, depth: 0, sort: 'urutan', select: { judul: true, slug: true, kode: true, produk: true, versi: true, induk: true }, ...publik }),
+    payload.find({ collection: 'docs', locale: lang, limit: 500, depth: 0, sort: 'urutan', select: { judul: true, slug: true, kode: true, produk: true, kelompok: true, versi: true, induk: true }, ...publik }),
     ambilProduk(lang),
   ])
   // versi lama tidak masuk daftar; dibuka dari pemilih versi di halaman panduannya
@@ -35,16 +35,25 @@ export default async function SemuaPanduan({ searchParams }: { searchParams: Pro
                 {p.nama}
               </h2>
               <p className="redup">{p.ket}</p>
-              <div className="kartu daftar">
-                {isi.map((d) => (
-                  <Link key={d.id} href={tautan(lang, `/panduan/${d.slug}`)}>
-                    <span className={`pil ${p.nada}`}>{d.kode}</span>
-                    <span className="daftar-judul">{d.judul}</span>
-                    <Ikon nama="panah" ukuran={18} className="panah" />
-                  </Link>
-                ))}
-                {isi.length === 0 && <p className="kosong">{pilih(lang, 'Panduan untuk produk ini sedang ditulis.', 'Guides for this product are being written.')}</p>}
-              </div>
+              {perKelompok(isi).map(([kelompok, anggota]) => (
+                <div key={kelompok}>
+                  {kelompok && <h3 className="kelompok-judul">{kelompok}</h3>}
+                  <div className="kartu daftar">
+                    {anggota.map((d) => (
+                      <Link key={d.id} href={tautan(lang, `/panduan/${d.slug}`)}>
+                        <span className={`pil ${p.nada}`}>{d.kode}</span>
+                        <span className="daftar-judul">{d.judul}</span>
+                        <Ikon nama="panah" ukuran={18} className="panah" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              {isi.length === 0 && (
+                <div className="kartu daftar">
+                  <p className="kosong">{pilih(lang, 'Panduan untuk produk ini sedang ditulis.', 'Guides for this product are being written.')}</p>
+                </div>
+              )}
             </section>
           )
         })}

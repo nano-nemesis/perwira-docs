@@ -206,6 +206,8 @@ summary.samping-item::-webkit-details-marker { display: none; }
 .samping-anak { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 6px 21px; padding-left: 14px; border-left: 2px solid var(--garis); font-size: 14px; }
 .samping-anak a { padding: 6px 10px; border-radius: 8px; color: var(--redup); }
 .samping-anak a:hover { color: var(--tinta); }
+.samping-kelompok { margin: 8px 0 2px; padding: 0 10px; font-size: 12px; font-weight: 700; color: var(--tinta); }
+.samping-kelompok:first-child { margin-top: 2px; }
 .samping-anak a[aria-current='page'] { background: var(--aktif-bg); color: var(--aktif-tinta); font-weight: 600; }
 /* menu samping berbentuk pohon: merek > produk > panduan */
 .pohon > summary { list-style: none; }
@@ -264,6 +266,7 @@ a:hover .panah { transform: translateX(3px); }
 .ubin.kecil { width: 34px; height: 34px; border-radius: 10px; font-family: var(--f-judul); font-weight: 800; }
 .ubin.biru { background: var(--ubin-biru); color: #2f80ff; }
 .ubin.oranye { background: var(--ubin-oranye); color: #ff8a00; }
+.kelompok-judul { margin: 22px 0 10px; font-weight: 700; font-size: 16px; }
 .daftar { overflow: hidden; }
 .daftar a { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-top: 1px solid var(--kartu-garis); transition: background 160ms ease; }
 .daftar a:first-child { border-top: 0; }

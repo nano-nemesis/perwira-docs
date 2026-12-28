@@ -23,3 +23,13 @@ export function hanyaTerbaru<T extends DocVersi>(docs: T[]): T[] {
   }
   return docs.filter((d) => per.get(grupVersi(d)) === d)
 }
+
+/** Kumpulkan docs per kelompok, urut dari kelompok yang muncul lebih dulu. Tanpa kelompok = kunci ''. */
+export function perKelompok<T extends { kelompok?: string | null }>(docs: T[]): [string, T[]][] {
+  const peta = new Map<string, T[]>()
+  for (const d of docs) {
+    const k = d.kelompok?.trim() ?? ''
+    peta.set(k, [...(peta.get(k) ?? []), d])
+  }
+  return [...peta]
+}

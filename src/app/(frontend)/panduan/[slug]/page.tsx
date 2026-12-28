@@ -70,9 +70,11 @@ export default async function HalamanDocs({ params, searchParams }: Props) {
   // panduan lain di produk yang sama: hanya versi terbaru, dan bukan versi lain dari panduan ini
   const lain = produk
     ? hanyaTerbaru(
-        (await (await getPayload()).find({ collection: 'docs', locale: lang, where: { produk: { equals: produk.id } }, sort: 'urutan', limit: 20, depth: 0, select: { judul: true, slug: true, kode: true, versi: true, induk: true }, ...publik })).docs,
+        (await (await getPayload()).find({ collection: 'docs', locale: lang, where: { produk: { equals: produk.id } }, sort: 'urutan', limit: 100, depth: 0, select: { judul: true, slug: true, kode: true, kelompok: true, versi: true, induk: true }, ...publik })).docs,
       )
         .filter((d) => grupVersi(d) !== grup)
+        // yang sekelompok dulu; sisanya tetap menurut urutan
+        .sort((a, b) => Number(b.kelompok === doc.kelompok) - Number(a.kelompok === doc.kelompok))
         .slice(0, 5)
     : []
   // schema.org HowTo dan VideoObject untuk hasil pencarian Google
